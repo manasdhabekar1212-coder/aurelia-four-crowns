@@ -1,0 +1,15 @@
+{
+  "appId": "com.aurelia.fourcrowns",
+  "appName": "Aurelia: Four Crowns",
+  "webDir": "dist",
+  "backgroundColor": "#0b0e14",
+  "android": {
+    "backgroundColor": "#0b0e14",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

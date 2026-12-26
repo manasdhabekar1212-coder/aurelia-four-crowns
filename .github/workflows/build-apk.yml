@@ -1,0 +1,99 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install web dependencies
+        run: npm install
+
+      - name: Build production web bundle
+        env:
+          VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL || 'https://ais-pre-ya4haob3wlatj4kmovupmp-1056261743673.asia-east1.run.app' }}
+        run: npm run build
+
+      - name: Install Capacitor Android tooling
+        run: npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+
+      - name: Generate & sync Android project
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Apply custom Aurelia app icons
+        run: |
+          if [ -f "public/pwa-512x512.png" ] && command -v convert >/dev/null 2>&1; then
+            for dir_size in \
+              "mipmap-mdpi:48" \
+              "mipmap-hdpi:72" \
+              "mipmap-xhdpi:96" \
+              "mipmap-xxhdpi:144" \
+              "mipmap-xxxhdpi:192"; do
+              dir="${dir_size%%:*}"
+              size="${dir_size##*:}"
+              target="android/app/src/main/res/${dir}"
+              mkdir -p "${target}"
+              convert public/pwa-512x512.png -resize "${size}x${size}" "${target}/ic_launcher.png"
+              convert public/pwa-512x512.png -resize "${size}x${size}" "${target}/ic_launcher_round.png"
+              convert public/pwa-512x512.png -resize "${size}x${size}" "${target}/ic_launcher_foreground.png"
+            done
+          else
+            echo "Skipping custom icon conversion (convert or source PNG not found)."
+          fi
+
+      - name: Build installable debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Stage APK file
+        run: |
+          mkdir -p release-apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk release-apk/Aurelia-Four-Crowns.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aurelia-Four-Crowns-APK
+          path: release-apk/Aurelia-Four-Crowns.apk
+          retention-days: 30
+
+      - name: Publish direct APK download release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-apk
+          name: Aurelia Four Crowns Android APK
+          body: |
+            Automatic Android APK build for **Aurelia: Four Crowns**.
+
+            Download `Aurelia-Four-Crowns.apk` directly on your Android phone, open it, and allow **Install unknown apps** for your browser if prompted.
+          make_latest: true
+          files: release-apk/Aurelia-Four-Crowns.apk

@@ -1,0 +1,6 @@
+{
+  "name": "Aurelia: Four Crowns",
+  "description": "A 3D open-world RPG spanning four kingdoms with dynamic weather, live 3D character customization, 200+ intelligent NPCs, branching story, hidden quests, and co-op multiplayer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
