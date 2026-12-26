@@ -30,7 +30,7 @@ jobs:
           java-version: '21'
 
       - name: Install web dependencies
-        run: npm install
+        run: npm install --legacy-peer-deps
 
       - name: Build production web bundle
         env:
@@ -38,7 +38,7 @@ jobs:
         run: npm run build
 
       - name: Install Capacitor Android tooling
-        run: npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+        run: npm install --no-save --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
 
       - name: Generate & sync Android project
         run: |
@@ -46,6 +46,9 @@ jobs:
             npx cap add android
           fi
           npx cap sync android
+          if [ -n "${ANDROID_HOME:-}" ]; then
+            echo "sdk.dir=${ANDROID_HOME}" > android/local.properties
+          fi
 
       - name: Apply custom Aurelia app icons
         run: |
@@ -66,6 +69,13 @@ jobs:
             done
           else
             echo "Skipping custom icon conversion (convert or source PNG not found)."
+          fi
+
+      - name: Accept Android SDK licenses
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ -x "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           fi
 
       - name: Build installable debug APK
