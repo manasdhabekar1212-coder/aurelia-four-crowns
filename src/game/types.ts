@@ -228,6 +228,39 @@ export interface MultiplayerChatMsg {
   timestamp: number;
 }
 
+export type SkillId = 'swimming' | 'hunting' | 'cooking' | 'blacksmith' | 'woodcutting' | 'herbalism';
+
+export interface SkillProgress {
+  level: number;
+  xp: number;
+  actions: number;
+}
+
+export type LifeSkillsState = Record<SkillId, SkillProgress>;
+
+export interface InventoryState {
+  rawMeat: number;
+  fish: number;
+  wood: number;
+  ironOre: number;
+  herbs: number;
+  cookedMeal: number;
+  forgedBlade: number;
+  potion: number;
+}
+
+export type WorldStationKind = 'forge' | 'campfire' | 'herb' | 'hunting_ground' | 'fishing_pier' | 'timber_spot';
+
+export interface WorldStation {
+  id: string;
+  kind: WorldStationKind;
+  label: string;
+  kingdomId: KingdomId;
+  x: number;
+  z: number;
+  radius: number;
+}
+
 export interface GameSaveState {
   appearance: CharacterAppearance;
   stats: PlayerStats;
@@ -239,4 +272,6 @@ export interface GameSaveState {
   completedQuestIds: string[];
   timeOfDay: number;
   weatherOverride: WeatherKind | 'auto';
+  lifeSkills?: LifeSkillsState;
+  inventory?: InventoryState;
 }

@@ -30,6 +30,7 @@ export default function CharacterPreview3D({ appearance, accentColor = '#d9a94e'
   const rigRef = useRef<RiggedCharacter | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
   const contactTexRef = useRef<THREE.Texture | null>(null);
+  const lionCapeTexRef = useRef<THREE.Texture | null>(null);
   const rimLightRef = useRef<THREE.DirectionalLight | null>(null);
 
   useEffect(() => {
@@ -102,6 +103,7 @@ export default function CharacterPreview3D({ appearance, accentColor = '#d9a94e'
 
     const textures = createProceduralTextures(renderer.capabilities.getMaxAnisotropy());
     contactTexRef.current = textures.contactShadow;
+    lionCapeTexRef.current = textures.lionCapeColor;
 
     // Grounded circular stone pedestal
     const pedGeo = new THREE.CylinderGeometry(1.18, 1.32, 0.16, 36);
@@ -123,7 +125,7 @@ export default function CharacterPreview3D({ appearance, accentColor = '#d9a94e'
     ring.position.y = 0.005;
     scene.add(ring);
 
-    const initialRig = buildCharacterRig(appearance, textures.contactShadow);
+    const initialRig = buildCharacterRig(appearance, textures.contactShadow, textures.lionCapeColor);
     scene.add(initialRig.root);
     rigRef.current = initialRig;
 
@@ -205,7 +207,11 @@ export default function CharacterPreview3D({ appearance, accentColor = '#d9a94e'
       scene.remove(rigRef.current.root);
       rigRef.current.dispose();
     }
-    const nextRig = buildCharacterRig(appearance, contactTexRef.current ?? undefined);
+    const nextRig = buildCharacterRig(
+      appearance,
+      contactTexRef.current ?? undefined,
+      lionCapeTexRef.current ?? undefined
+    );
     scene.add(nextRig.root);
     rigRef.current = nextRig;
   }, [appearance]);

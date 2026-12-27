@@ -589,17 +589,31 @@ export function groundHeightAt(x: number, z: number): number {
     h += ring * ring * 44 * crag;
   }
 
-  // Slight depression for central scenic river channel (winding near x = 0..24 in Sylvana)
-  const riverDist = Math.abs(x - Math.sin(z * 0.025) * 18 - 18);
-  if (z > 20 && z < 210 && riverDist < 12) {
-    const nearBridge = Math.abs(z - 68) < 10;
+  // Winding scenic river channel carved across Sylvana (deeper for real swimming & fishing)
+  const riverDist = Math.abs(x - riverCenterX(z));
+  if (z > 14 && z < 218 && riverDist < 15.5) {
+    const nearBridge = Math.abs(z - 68) < 4.5;
     if (!nearBridge) {
-      const rBlend = 1 - smoothstep(4, 12, riverDist);
-      h = h * (1 - rBlend * 0.8) + -1.2 * (rBlend * 0.8);
+      const rBlend = 1 - smoothstep(4.5, 15.5, riverDist);
+      h = h * (1 - rBlend * 0.92) + -2.35 * (rBlend * 0.92);
+    } else {
+      // Gently slope banks up into the stone bridge approach
+      const bBlend = 1 - smoothstep(6, 15, riverDist);
+      h = Math.max(h, 0.8 + bBlend * 0.45);
     }
   }
 
   return h;
+}
+
+export const WATER_LEVEL = -0.35;
+
+export function riverCenterX(z: number): number {
+  return Math.sin(z * 0.025) * 18 + 18;
+}
+
+export function isNearRiver(x: number, z: number, margin = 18): boolean {
+  return z > 12 && z < 220 && Math.abs(x - riverCenterX(z)) < margin;
 }
 
 export function getTemperatureC(kingdom: Kingdom, timeOfDay: number, weather: WeatherKind): number {
@@ -702,20 +716,20 @@ export const RANK_INFO: Record<
 };
 
 export const DEFAULT_APPEARANCE: CharacterAppearance = {
-  name: 'Aria Voss',
+  name: 'Aric Stormcrest',
   originKingdom: 'sylvana',
-  build: 'balanced',
-  heightScale: 1.0,
-  skinColor: '#d7b090',
-  hairStyle: 'noble_long',
-  hairColor: '#2d231d',
-  hasBeard: false,
-  outfitPreset: 'traveler',
-  primaryColor: '#2c3d4f',
-  secondaryColor: '#6e5236',
-  cloakColor: '#6e2529',
-  metalColor: '#c9a659',
-  headgear: 'circlet',
+  build: 'broad',
+  heightScale: 1.03,
+  skinColor: '#d9b292',
+  hairStyle: 'warrior_short',
+  hairColor: '#1b1613',
+  hasBeard: true,
+  outfitPreset: 'noble',
+  primaryColor: '#1b1e26',
+  secondaryColor: '#5c4228',
+  cloakColor: '#131722',
+  metalColor: '#d4a64a',
+  headgear: 'none',
   weapon: 'longsword',
 };
 
